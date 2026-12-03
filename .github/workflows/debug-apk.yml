@@ -1,0 +1,38 @@
+name: Debug APK (manual)
+
+# Manually triggered: Actions tab -> "Debug APK (manual)" -> Run workflow -> pick a branch.
+# Builds a debug APK from the selected branch and attaches it to the run as an artifact.
+# Does not tag, version, or publish a release.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-debug:
+    name: Build debug APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v3
+
+      - name: Build debug APK
+        run: ./gradlew assembleDebug --no-daemon
+
+      # Branch names may contain "/", which is not allowed in artifact names
+      - name: Sanitise branch name for artifact
+        id: ref
+        run: echo "name=${GITHUB_REF_NAME//\//-}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: speedsound-debug-${{ steps.ref.outputs.name }}
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
