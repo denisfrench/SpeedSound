@@ -40,6 +40,18 @@ class MainActivity : AppCompatActivity() {
 
     // ── Permission launcher ───────────────────────────────────────────────────
 
+    // Armed (Bluetooth test) spike: location + Bluetooth (+ notifications on 13+)
+    private val armPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { _ ->
+        // Re-check actual grants rather than trusting the result map
+        val locationOk = hasPermission(Manifest.permission.ACCESS_FINE_LOCATION)
+                || hasPermission(Manifest.permission.ACCESS_COARSE_LOCATION)
+        val bluetoothOk = Build.VERSION.SDK_INT < Build.VERSION_CODES.S
+                || hasPermission(Manifest.permission.BLUETOOTH_CONNECT)
+        if (locationOk && bluetoothOk) startArmedService() else setArmSwitch(false)
+    }
+
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
@@ -105,6 +117,8 @@ class MainActivity : AppCompatActivity() {
             IntentFilter(SpeedVolumeService.ACTION_STATUS_UPDATE),
             ContextCompat.RECEIVER_NOT_EXPORTED
         )
+        // Service may have been armed or closed while the UI was away
+        setArmSwitch(SpeedVolumeService.isArmed)
     }
 
     override fun onPause() {
@@ -141,6 +155,14 @@ class MainActivity : AppCompatActivity() {
             settings.isEnabled = checked
             if (checked) requestPermissionOrStart() else stopSpeedService()
             updateServiceUI(checked)
+        }
+
+        // ── Armed (Bluetooth test) toggle ── spike ───────────────────────────────────
+        binding.switchArmTest.setOnCheckedChangeListener { _, checked ->
+            if (updatingSliders) return@setOnCheckedChangeListener
+            binding.tvArmStatus.text =
+                getString(if (checked) R.string.status_armed else R.string.status_inactive)
+            if (checked) requestPermissionsThenArm() else stopSpeedService()
         }
 
         // ── Sensitivity slider ────────────────────────────────────────────────
@@ -227,6 +249,44 @@ class MainActivity : AppCompatActivity() {
 
         if (permissionsToRequest.isEmpty()) startSpeedService()
         else permissionLauncher.launch(permissionsToRequest)
+    }
+
+    // ── Armed (Bluetooth test) spike helpers ─────────────────────────────────
+
+    private fun hasPermission(permission: String) =
+        ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
+
+    private fun setArmSwitch(checked: Boolean) {
+        updatingSliders = true
+        binding.switchArmTest.isChecked = checked
+        updatingSliders = false
+        binding.tvArmStatus.text =
+            getString(if (checked) R.string.status_armed else R.string.status_inactive)
+    }
+
+    private fun requestPermissionsThenArm() {
+        val fine   = Manifest.permission.ACCESS_FINE_LOCATION
+        val coarse = Manifest.permission.ACCESS_COARSE_LOCATION
+        val needed = buildList {
+            if (!hasPermission(fine) && !hasPermission(coarse)) { add(fine); add(coarse) }
+            // BLUETOOTH_CONNECT is a runtime permission from Android 12 (API 31)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                !hasPermission(Manifest.permission.BLUETOOTH_CONNECT)) {
+                add(Manifest.permission.BLUETOOTH_CONNECT)
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                !hasPermission(Manifest.permission.POST_NOTIFICATIONS)) {
+                add(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }.toTypedArray()
+
+        if (needed.isEmpty()) startArmedService() else armPermissionLauncher.launch(needed)
+    }
+
+    private fun startArmedService() {
+        val intent = Intent(this, SpeedVolumeService::class.java)
+            .setAction(SpeedVolumeService.ACTION_ARM_TEST)
+        startForegroundService(intent)
     }
 
     private fun startSpeedService() {

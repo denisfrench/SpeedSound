@@ -27,4 +27,19 @@
     <string name="notif_starting">Démarrage…</string>
     <string name="notif_channel_desc">Contrôle du volume selon la vitesse GPS</string>
     <string name="notif_status">%1$.1f km/h • Volume : %2$d%%</string>
+
+    <!-- Spike armé (test Bluetooth) -->
+    <string name="label_arm_test">Armé (test Bluetooth)</string>
+    <string name="hint_arm_test">Test : le GPS ne tourne que lorsqu\'un appareil Bluetooth est connecté. Le volume n\'est pas modifié.</string>
+    <string name="status_armed">Armé (test)</string>
+    <string name="notif_armed_title">SpeedSound armé (test)</string>
+    <string name="notif_armed_gps_on">actif</string>
+    <string name="notif_armed_gps_off">inactif</string>
+    <string name="notif_armed_never">jamais</string>
+    <string name="notif_armed_no_device">aucun</string>
+    <string name="notif_armed_status">GPS %1$s • positions : %2$d • dernière : %3$s\nBluetooth : %4$s</string>
+    <string name="notif_armed_error">Erreur de localisation : %1$s</string>
+    <string name="notif_close">Fermer</string>
+    <string name="bt_connected">%1$s connecté</string>
+    <string name="bt_disconnected">%1$s déconnecté</string>
 </resources>

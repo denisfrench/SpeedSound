@@ -27,5 +27,20 @@
     <string name="notif_starting">Starting…</string>
     <string name="notif_channel_desc">GPS speed-based volume control</string>
     <string name="notif_status">%1$.1f km/h • Volume: %2$d%%</string>
+
+    <!-- Armed (Bluetooth test) spike -->
+    <string name="label_arm_test">Armed (Bluetooth test)</string>
+    <string name="hint_arm_test">Test: GPS runs only while a Bluetooth device is connected. Volume is not changed.</string>
+    <string name="status_armed">Armed (test)</string>
+    <string name="notif_armed_title">SpeedSound armed (test)</string>
+    <string name="notif_armed_gps_on">on</string>
+    <string name="notif_armed_gps_off">off</string>
+    <string name="notif_armed_never">never</string>
+    <string name="notif_armed_no_device">none yet</string>
+    <string name="notif_armed_status">GPS %1$s • fixes: %2$d • last: %3$s\nBluetooth: %4$s</string>
+    <string name="notif_armed_error">Location error: %1$s</string>
+    <string name="notif_close">Close</string>
+    <string name="bt_connected">%1$s connected</string>
+    <string name="bt_disconnected">%1$s disconnected</string>
 </resources>
 
